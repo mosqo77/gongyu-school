@@ -418,7 +418,14 @@ $('aGo').onclick = async () => {
   $('aErr').textContent = '';
   try { const idv = $('aEmail').value.trim(), em = idv.includes('@') ? idv : idv + '@' + ADMIN_DOMAIN;
     await signInWithEmailAndPassword(auth, em, $('aPw').value); $('aPw').value = ''; }
-  catch (e) { $('aErr').textContent = '로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.'; }
+  catch (e) {
+    const code = e && e.code || '';
+    const why = /invalid-credential|wrong-password|user-not-found|invalid-email/.test(code) ? '아이디(이메일)나 비밀번호가 맞지 않습니다. 아이디 칸에 이메일 전체를 입력해 보세요.'
+      : /unauthorized-domain/.test(code) ? '이 사이트 주소가 Firebase의 승인된 도메인에 없습니다.'
+      : /operation-not-allowed/.test(code) ? 'Firebase에서 이메일/비밀번호 로그인이 켜져 있지 않습니다.'
+      : /too-many-requests/.test(code) ? '시도가 너무 많습니다. 잠시 후 다시 해 주세요.' : '로그인하지 못했습니다.';
+    $('aErr').textContent = why + (code ? ' (' + code + ')' : '');
+  }
 };
 $('aOut').onclick = async () => { await signOut(auth); adminRows = []; };
 $('aCsv').onclick = csvDownload;
