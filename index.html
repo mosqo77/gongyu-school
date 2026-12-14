@@ -77,7 +77,6 @@ h4{margin:22px 0 4px}
   <p>갈뫼중학교 선생님들의 프로그램 신청 희망 조사</p>
   <a id="pdfLink" class="pdfbtn" target="_blank" rel="noopener" hidden>📄 안내 PDF 전문 보기</a>
 </div></header>
-<div id="demo" class="demo" hidden>체험 모드입니다. 제출 내용은 이 브라우저에만 저장됩니다. (입장코드 <b>demo</b> · 관리자 비밀번호 <b>admin</b>)</div>
 <nav><div class="wrap">
   <button data-tab="find" class="on">프로그램 찾기</button>
   <button data-tab="mine">내 희망</button>
@@ -92,36 +91,53 @@ h4{margin:22px 0 4px}
     <select id="route"><option value="">전체 신청처</option></select>
   </div>
   <div class="chips" id="fieldChips"></div>
-  <div class="meta"><span id="count"></span><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input id="onlyNew" type="checkbox" style="width:auto"> 신규만 보기</label></div>
+  <div class="meta"><span id="count"></span></div>
   <div class="grid" id="grid"></div>
 </section>
 
 <section id="tab-mine" hidden>
-  <div class="panel">
-    <b>내 희망 확인·취소</b>
-    <label>이름</label><input id="mName">
-    <div id="mCodeBox"><label>입장코드</label><input id="mCode" type="password"></div>
-    <div class="err" id="mErr"></div>
-    <div class="actions"><button class="btn" id="mGo">조회</button></div>
-  </div>
+  <div class="notice" style="max-width:560px">이 기기(브라우저)에서 제출한 희망만 표시됩니다. 다른 기기에서 낸 희망의 확인·취소는 관리자에게 요청해 주세요.</div>
   <div class="list" id="mList"></div>
 </section>
 
 <section id="tab-admin" hidden>
   <div class="panel" id="aLogin">
     <b>관리자 로그인</b>
-    <label>비밀번호</label><input id="aPw" type="password">
+    <label>이메일</label><input id="aEmail" type="email" autocomplete="username">
+    <label>비밀번호</label><input id="aPw" type="password" autocomplete="current-password">
     <div class="err" id="aErr"></div>
-    <div class="actions"><button class="btn" id="aGo">확인</button></div>
+    <div class="actions"><button class="btn" id="aGo">로그인</button></div>
   </div>
   <div id="aBody" hidden>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <b id="aSum"></b><button class="btn" id="aCsv">엑셀(CSV) 내려받기</button>
+      <b id="aSum"></b>
+      <span class="btns"><button class="btn" id="aCsv">엑셀(CSV) 내려받기</button><button class="btn ghost" id="aOut">로그아웃</button></span>
     </div>
+    <div class="err" id="aMsg"></div>
     <h4>프로그램별 희망 현황</h4>
     <div class="scroll"><table id="aByProg"></table></div>
     <h4>전체 명단</h4>
     <div class="scroll"><table id="aAll"></table></div>
+
+    <h4>사이트 설정</h4>
+    <div class="panel" style="max-width:720px">
+      <label>안내문</label><textarea id="sNotice"></textarea>
+      <label>안내 PDF 주소 (예: guide.pdf)</label><input id="sPdf">
+      <label>제출 마감 일시 (비우면 마감 없음)</label><input id="sDeadline" type="datetime-local">
+      <label>입장코드 (비우면 코드 없이 제출 가능)</label><input id="sCode">
+      <div class="actions"><button class="btn" id="sSave">설정 저장</button></div>
+    </div>
+
+    <h4>프로그램 관리</h4>
+    <div class="panel" style="max-width:720px">
+      <div class="actions" style="justify-content:flex-start;margin-top:0;flex-wrap:wrap">
+        <button class="btn ghost" id="pSeed">기본 프로그램 올리기 (처음 한 번)</button>
+        <button class="btn ghost" id="pRecount">희망자 수 다시 계산</button>
+      </div>
+      <label>CSV로 프로그램 올리기 (시트에서 CSV로 저장한 파일)</label>
+      <input id="pFile" type="file" accept=".csv,.tsv,.txt">
+      <div class="cnt" style="margin-top:6px">열 이름: id, 분류, 분야, 프로그램명, 대상학년, 기관, 신청처, 비고, 노출(N이면 숨김), PDF쪽. 같은 id는 덮어씁니다.</div>
+    </div>
   </div>
 </section>
 
@@ -133,36 +149,53 @@ h4{margin:22px 0 4px}
   <label>이름 *</label><input id="fName">
   <div class="two">
     <div><label>신청 학년 *</label><select id="fGrade"></select></div>
-    <div><label>학급 수</label><input id="fClasses" type="number" min="1" value="1"></div>
+    <div><label>학급 수</label><input id="fClasses" type="number" min="1" max="30" value="1"></div>
   </div>
   <label>연락처</label><input id="fPhone" type="tel" placeholder="010-0000-0000">
   <label>메모</label><textarea id="fMemo" placeholder="희망 시기 등 전달할 내용"></textarea>
-  <div id="fCodeBox"><label>입장코드 *</label><input id="fCode" type="password" placeholder="안내받은 코드"></div>
+  <div id="fCodeBox" hidden><label>입장코드 *</label><input id="fCode" type="password" placeholder="안내받은 코드"></div>
   <div class="err" id="fErr"></div>
-  <div class="actions"><button class="btn ghost" id="fCancel">닫기</button><button class="btn" id="fSubmit">희망하기</button></div>
+  <div class="actions"><button class="btn ghost" id="fCancel">닫기</button><button class="btn" id="fSubmit">희망 제출</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, query, where, serverTimestamp, increment, Timestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInAnonymously, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
 // ====== 설정 ======
-// Apps Script 웹 앱 URL을 넣으면 구글 시트와 연동됩니다. 비워두면 체험 모드입니다.
-const API_URL = "https://script.google.com/macros/s/AKfycby6fKls3dzAwcIurkf5Nre-X_rFWLSmeUsb2pUS5C-adT7ZcyKfQlXitJJhPKE1_XE/exec";
-const SCHOOL = "갈뫼중학교"; // 학교명 (고정)
-// 안내 PDF 주소: 시트 `설정` 탭의 "안내PDF주소"가 우선이며, 여기에 직접 넣어도 됩니다. (예: "guide.pdf")
-const PDF_URL = "";
-let pdfUrl = PDF_URL;
-const safeUrl = u => /^(https?:\/\/|[\w.\-\/%]+\.pdf)/i.test(String(u || '').trim()) ? String(u).trim() : '';
+const firebaseConfig = {
+  apiKey: "AIzaSyAViQTNZf4WI_BoxJgtD0_KKNIriDuMfpo",
+  authDomain: "gamoe-gongyu.firebaseapp.com",
+  projectId: "gamoe-gongyu",
+  storageBucket: "gamoe-gongyu.firebasestorage.app",
+  messagingSenderId: "172843147261",
+  appId: "1:172843147261:web:96e21ed5784e12af4bc394"
+};
 const LEVEL = "중"; // 우리 학교급: 중학생 대상 프로그램만 표시
-let codeRequired = true;
-const SAMPLE = [{"id": "P001", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "전통과 환경이 만나는 업사이클링 아트", "grade": "초1~고3", "org": "그린앤피플", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 30}, {"id": "P002", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "자연의 색과 만나는 물빛 그림(습식 수채화)", "grade": "초1~고3", "org": "그린앤피플", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 31}, {"id": "P003", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "자연과 함께하는 생태 에코티어링", "grade": "초3~6", "org": "그린앤피플", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 32}, {"id": "P004", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "학교숲의 재발견", "grade": "초1~6", "org": "그린앤피플교육연구소", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 34}, {"id": "P005", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "우리마을 살아있는 자연사박물관", "grade": "초1~6", "org": "그린앤피플교육연구소", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 36}, {"id": "P006", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "지도 속 미션 수행, 뛰면서 즐기는 에코앤티어링", "grade": "초4~고2", "org": "그린앤피플교육연구소", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 38}, {"id": "P007", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "탄소중립과 학교 주변의 생태", "grade": "초1~고2", "org": "나무와 새", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 40}, {"id": "P008", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "탄소중립과 학의천의 생태", "grade": "초3~고2", "org": "나무와 새", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 41}, {"id": "P009", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "탄소중립과 왕송호수의 생태", "grade": "초1~고2", "org": "나무와 새", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 43}, {"id": "P010", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "학교숲 생물탐험대", "grade": "초1~6", "org": "숲누리교육연구회", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 44}, {"id": "P011", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "뽕잎에서 비단이 되기까지", "grade": "초3~6", "org": "숲누리교육연구회", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 46}, {"id": "P012", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "새둥지 도슨트 되어보기", "grade": "초1~중3", "org": "의왕네이처", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 47}, {"id": "P013", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "무궁무궁 무궁화", "grade": "초1~중3", "org": "의왕네이처", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 48}, {"id": "P014", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "수생식물의 비밀", "grade": "초1~중3", "org": "의왕네이처", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 49}, {"id": "P015", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "생태감수성을 높이는 일상예술: 자연관찰드로잉", "grade": "초1~고2", "org": "의왕마을생태연구회", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 50}, {"id": "P016", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "지도 보고, 나침반 보고 뛰어라 숲티어링", "grade": "초4~고2", "org": "의왕마을생태연구회", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 52}, {"id": "P017", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "학교숲 생태계의 이해와 탄소중립", "grade": "초3~고2", "org": "자연과 사람들", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 54}, {"id": "P018", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "지구를 살리는 레시피 샌드위치 만들기", "grade": "초3~6", "org": "초록놀이터", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 55}, {"id": "P019", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "옷을 위한 지구는 없다 쿠션만들기", "grade": "중1~3", "org": "초록놀이터", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 56}, {"id": "P020", "group": "6-1 의왕교육자원 연계 프로그램", "field": "역사문화", "name": "다 같이 돌자, 동네 한 바퀴!", "grade": "초2", "org": "의왕문화원", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 57}, {"id": "P021", "group": "6-1 의왕교육자원 연계 프로그램", "field": "역사문화", "name": "우리 역사 문화 바로 알기", "grade": "초3", "org": "의왕문화원", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 58}, {"id": "P022", "group": "6-1 의왕교육자원 연계 프로그램", "field": "역사문화", "name": "경기도 역사 탐험대", "grade": "초4", "org": "의왕문화원", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 60}, {"id": "P023", "group": "6-1 의왕교육자원 연계 프로그램", "field": "역사문화", "name": "절기로 만나는 조상들의 이야기", "grade": "초1~고3", "org": "자연과 사람들", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 61}, {"id": "P024", "group": "6-1 의왕교육자원 연계 프로그램", "field": "역사문화", "name": "칙칙폭폭 우리는 기차 탐험대", "grade": "초1~중3", "org": "한국철도문화해설사협회", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 62}, {"id": "P025", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "방탈출 2종 챌린지", "grade": "초3~고3", "org": "모두의 교육", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 64}, {"id": "P026", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "로보독 의왕 어벤저스", "grade": "초3~고3", "org": "모두의 교육", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 65}, {"id": "P027", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "의왕그리비드 시티 챌린지", "grade": "초3~고3", "org": "모두의 교육", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 66}, {"id": "P028", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "찾아가는 수학체험전", "grade": "초1~고3", "org": "온교육", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 67}, {"id": "P029", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "인공지능 로봇 체험", "grade": "초3~고3", "org": "온교육", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 69}, {"id": "P030", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "다함께 보드게임 크리에이터", "grade": "초3~고3", "org": "온교육", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 71}, {"id": "P031", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "전통호롱등", "grade": "초1~고3", "org": "꼼작소협동조합", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 73}, {"id": "P032", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "휴지함 선반", "grade": "초4~고3", "org": "꼼작소협동조합", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 74}, {"id": "P033", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "책상 정리 선반", "grade": "초5~고3", "org": "꼼작소협동조합", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 75}, {"id": "P034", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "세계놀이로 배우는 세계시민교육", "grade": "초1~중3", "org": "나르샤놀이살터", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 76}, {"id": "P035", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "AI, 디지털 드로잉", "grade": "초4~중2", "org": "내손의 반딧불", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 79}, {"id": "P036", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "치어리딩", "grade": "중1~고3", "org": "드라마연극제작학교", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 81}, {"id": "P037", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "교육연극(뮤지컬)", "grade": "초1~고3", "org": "드라마연극제작학교", "route": "의왕시", "isNew": false, "note": "교육연극(뮤지컬)·뮤지컬 우리가 만드는 엔딩 중 학교당 1개 학년만 신청", "page": 82}, {"id": "P038", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "뮤지컬! 우리가 만드는 엔딩", "grade": "초2~6", "org": "드림스푼", "route": "의왕시", "isNew": false, "note": "교육연극(뮤지컬)·뮤지컬 우리가 만드는 엔딩 중 학교당 1개 학년만 신청", "page": 83}, {"id": "P039", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "장서인(도장), 전통과 미래를 잇다", "grade": "초3~중3", "org": "문화교육꾸러미연구소", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 85}, {"id": "P040", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "수채빛 글씨, 역사와 미래를 잇다", "grade": "초3~중3", "org": "문화교육꾸러미연구소", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 87}, {"id": "P041", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "사계절 세시풍속, 창의놀이터 미래로 잇다", "grade": "초1~6", "org": "문화교육꾸러미연구소", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 89}, {"id": "P042", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "스마트폰도 잠이 필요해", "grade": "중1~고2", "org": "청년협동조합 뒷북", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 91}, {"id": "P043", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "나도 도예가! 고려청자와 조선백자", "grade": "초5~중3", "org": "토미구움도예공방", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 92}, {"id": "P044", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "나도 작가다! 표현과 소통의 생활 속 도자기 예술 이야기", "grade": "초1~중3", "org": "토미구움도예공방", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 93}, {"id": "P045", "group": "6-1 의왕교육자원 연계 프로그램", "field": "진로사회", "name": "공정무역 생산지로의 여행", "grade": "초5~고2", "org": "의왕공정무역협의회", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 94}, {"id": "P046", "group": "6-1 의왕교육자원 연계 프로그램", "field": "진로사회", "name": "기후위기와 공정무역", "grade": "중1~고2", "org": "의왕공정무역협의회", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 96}, {"id": "P047", "group": "6-1 의왕교육자원 연계 프로그램", "field": "진로사회", "name": "바이오 산업의 진로·직업 탐구", "grade": "초3~고3", "org": "자연과 사람들", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 98}, {"id": "P048", "group": "7-1 교육과정 연계 학생 선택 브릿지 프로그램", "field": "브릿지", "name": "도예 체험", "grade": "초4~중3", "org": "도야공방", "route": "교육지원청", "isNew": false, "note": "강사비·재료비는 교육지원청 집행", "page": 113}, {"id": "P049", "group": "7-1 교육과정 연계 학생 선택 브릿지 프로그램", "field": "브릿지", "name": "목공 체험(꿈꾸는 나무)", "grade": "초5~고3", "org": "바라산자연휴양림 목공체험장", "route": "교육지원청", "isNew": false, "note": "강사비·재료비는 교육지원청 집행", "page": 114}, {"id": "P050", "group": "7-1 교육과정 연계 학생 선택 브릿지 프로그램", "field": "브릿지", "name": "스내그 골프", "grade": "초1~중3", "org": "사단법인 한국스내그골프협회", "route": "교육지원청", "isNew": false, "note": "강사비·재료비는 교육지원청 집행", "page": 115}, {"id": "P051", "group": "7-1 교육과정 연계 학생 선택 브릿지 프로그램", "field": "브릿지", "name": "치어리딩", "grade": "초1~6", "org": "드라마연극제작학교", "route": "교육지원청", "isNew": true, "note": "초등은 교육지원청, 중등(중1~고3)은 시청 신청", "page": 116}, {"id": "P052", "group": "7-1 교육과정 연계 학생 선택 브릿지 프로그램", "field": "브릿지", "name": "캘리그라피", "grade": "초4~고3", "org": "이하루의 손글씨학교", "route": "교육지원청", "isNew": true, "note": "강사비·재료비는 교육지원청 집행", "page": 117}];
+const SAMPLE = [{"id": "P001", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "전통과 환경이 만나는 업사이클링 아트", "grade": "초1~고3", "org": "그린앤피플", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 30}, {"id": "P002", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "자연의 색과 만나는 물빛 그림(습식 수채화)", "grade": "초1~고3", "org": "그린앤피플", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 31}, {"id": "P003", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "자연과 함께하는 생태 에코티어링", "grade": "초3~6", "org": "그린앤피플", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 32}, {"id": "P004", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "학교숲의 재발견", "grade": "초1~6", "org": "그린앤피플교육연구소", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 34}, {"id": "P005", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "우리마을 살아있는 자연사박물관", "grade": "초1~6", "org": "그린앤피플교육연구소", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 36}, {"id": "P006", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "지도 속 미션 수행, 뛰면서 즐기는 에코앤티어링", "grade": "초4~고2", "org": "그린앤피플교육연구소", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 38}, {"id": "P007", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "탄소중립과 학교 주변의 생태", "grade": "초1~고2", "org": "나무와 새", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 40}, {"id": "P008", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "탄소중립과 학의천의 생태", "grade": "초3~고2", "org": "나무와 새", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 41}, {"id": "P009", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "탄소중립과 왕송호수의 생태", "grade": "초1~고2", "org": "나무와 새", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 43}, {"id": "P010", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "학교숲 생물탐험대", "grade": "초1~6", "org": "숲누리교육연구회", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 44}, {"id": "P011", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "뽕잎에서 비단이 되기까지", "grade": "초3~6", "org": "숲누리교육연구회", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 46}, {"id": "P012", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "새둥지 도슨트 되어보기", "grade": "초1~중3", "org": "의왕네이처", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 47}, {"id": "P013", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "무궁무궁 무궁화", "grade": "초1~중3", "org": "의왕네이처", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 48}, {"id": "P014", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "수생식물의 비밀", "grade": "초1~중3", "org": "의왕네이처", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 49}, {"id": "P015", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "생태감수성을 높이는 일상예술: 자연관찰드로잉", "grade": "초1~고2", "org": "의왕마을생태연구회", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 50}, {"id": "P016", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "지도 보고, 나침반 보고 뛰어라 숲티어링", "grade": "초4~고2", "org": "의왕마을생태연구회", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 52}, {"id": "P017", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "학교숲 생태계의 이해와 탄소중립", "grade": "초3~고2", "org": "자연과 사람들", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 54}, {"id": "P018", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "지구를 살리는 레시피 샌드위치 만들기", "grade": "초3~6", "org": "초록놀이터", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 55}, {"id": "P019", "group": "6-1 의왕교육자원 연계 프로그램", "field": "생태환경", "name": "옷을 위한 지구는 없다 쿠션만들기", "grade": "중1~3", "org": "초록놀이터", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 56}, {"id": "P020", "group": "6-1 의왕교육자원 연계 프로그램", "field": "역사문화", "name": "다 같이 돌자, 동네 한 바퀴!", "grade": "초2", "org": "의왕문화원", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 57}, {"id": "P021", "group": "6-1 의왕교육자원 연계 프로그램", "field": "역사문화", "name": "우리 역사 문화 바로 알기", "grade": "초3", "org": "의왕문화원", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 58}, {"id": "P022", "group": "6-1 의왕교육자원 연계 프로그램", "field": "역사문화", "name": "경기도 역사 탐험대", "grade": "초4", "org": "의왕문화원", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 60}, {"id": "P023", "group": "6-1 의왕교육자원 연계 프로그램", "field": "역사문화", "name": "절기로 만나는 조상들의 이야기", "grade": "초1~고3", "org": "자연과 사람들", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 61}, {"id": "P024", "group": "6-1 의왕교육자원 연계 프로그램", "field": "역사문화", "name": "칙칙폭폭 우리는 기차 탐험대", "grade": "초1~중3", "org": "한국철도문화해설사협회", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 62}, {"id": "P025", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "방탈출 2종 챌린지", "grade": "초3~고3", "org": "모두의 교육", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 64}, {"id": "P026", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "로보독 의왕 어벤저스", "grade": "초3~고3", "org": "모두의 교육", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 65}, {"id": "P027", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "의왕그리비드 시티 챌린지", "grade": "초3~고3", "org": "모두의 교육", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 66}, {"id": "P028", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "찾아가는 수학체험전", "grade": "초1~고3", "org": "온교육", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 67}, {"id": "P029", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "인공지능 로봇 체험", "grade": "초3~고3", "org": "온교육", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 69}, {"id": "P030", "group": "6-1 의왕교육자원 연계 프로그램", "field": "융합과학", "name": "다함께 보드게임 크리에이터", "grade": "초3~고3", "org": "온교육", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 71}, {"id": "P031", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "전통호롱등", "grade": "초1~고3", "org": "꼼작소협동조합", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 73}, {"id": "P032", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "휴지함 선반", "grade": "초4~고3", "org": "꼼작소협동조합", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 74}, {"id": "P033", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "책상 정리 선반", "grade": "초5~고3", "org": "꼼작소협동조합", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 75}, {"id": "P034", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "세계놀이로 배우는 세계시민교육", "grade": "초1~중3", "org": "나르샤놀이살터", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 76}, {"id": "P035", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "AI, 디지털 드로잉", "grade": "초4~중2", "org": "내손의 반딧불", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 79}, {"id": "P036", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "치어리딩", "grade": "중1~고3", "org": "드라마연극제작학교", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 81}, {"id": "P037", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "교육연극(뮤지컬)", "grade": "초1~고3", "org": "드라마연극제작학교", "route": "의왕시", "isNew": false, "note": "교육연극(뮤지컬)·뮤지컬 우리가 만드는 엔딩 중 학교당 1개 학년만 신청", "page": 82}, {"id": "P038", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "뮤지컬! 우리가 만드는 엔딩", "grade": "초2~6", "org": "드림스푼", "route": "의왕시", "isNew": false, "note": "교육연극(뮤지컬)·뮤지컬 우리가 만드는 엔딩 중 학교당 1개 학년만 신청", "page": 83}, {"id": "P039", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "장서인(도장), 전통과 미래를 잇다", "grade": "초3~중3", "org": "문화교육꾸러미연구소", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 85}, {"id": "P040", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "수채빛 글씨, 역사와 미래를 잇다", "grade": "초3~중3", "org": "문화교육꾸러미연구소", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 87}, {"id": "P041", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "사계절 세시풍속, 창의놀이터 미래로 잇다", "grade": "초1~6", "org": "문화교육꾸러미연구소", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 89}, {"id": "P042", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "스마트폰도 잠이 필요해", "grade": "중1~고2", "org": "청년협동조합 뒷북", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 91}, {"id": "P043", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "나도 도예가! 고려청자와 조선백자", "grade": "초5~중3", "org": "토미구움도예공방", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 92}, {"id": "P044", "group": "6-1 의왕교육자원 연계 프로그램", "field": "문화예술", "name": "나도 작가다! 표현과 소통의 생활 속 도자기 예술 이야기", "grade": "초1~중3", "org": "토미구움도예공방", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 93}, {"id": "P045", "group": "6-1 의왕교육자원 연계 프로그램", "field": "진로사회", "name": "공정무역 생산지로의 여행", "grade": "초5~고2", "org": "의왕공정무역협의회", "route": "의왕시", "isNew": true, "note": "학교별 학년당 1개 신청 가능", "page": 94}, {"id": "P046", "group": "6-1 의왕교육자원 연계 프로그램", "field": "진로사회", "name": "기후위기와 공정무역", "grade": "중1~고2", "org": "의왕공정무역협의회", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 96}, {"id": "P047", "group": "6-1 의왕교육자원 연계 프로그램", "field": "진로사회", "name": "바이오 산업의 진로·직업 탐구", "grade": "초3~고3", "org": "자연과 사람들", "route": "의왕시", "isNew": false, "note": "학교별 학년당 1개 신청 가능", "page": 98}, {"id": "P048", "group": "7-1 교육과정 연계 학생 선택 브릿지 프로그램", "field": "브릿지", "name": "도예 체험", "grade": "초4~중3", "org": "도야공방", "route": "교육지원청", "isNew": false, "note": "강사비·재료비는 교육지원청 집행", "page": 113}, {"id": "P049", "group": "7-1 교육과정 연계 학생 선택 브릿지 프로그램", "field": "브릿지", "name": "목공 체험(꿈꾸는 나무)", "grade": "초5~고3", "org": "바라산자연휴양림 목공체험장", "route": "교육지원청", "isNew": false, "note": "강사비·재료비는 교육지원청 집행", "page": 114}, {"id": "P050", "group": "7-1 교육과정 연계 학생 선택 브릿지 프로그램", "field": "브릿지", "name": "스내그 골프", "grade": "초1~중3", "org": "사단법인 한국스내그골프협회", "route": "교육지원청", "isNew": false, "note": "강사비·재료비는 교육지원청 집행", "page": 115}, {"id": "P051", "group": "7-1 교육과정 연계 학생 선택 브릿지 프로그램", "field": "브릿지", "name": "치어리딩", "grade": "초1~6", "org": "드라마연극제작학교", "route": "교육지원청", "isNew": true, "note": "초등은 교육지원청, 중등(중1~고3)은 시청 신청", "page": 116}, {"id": "P052", "group": "7-1 교육과정 연계 학생 선택 브릿지 프로그램", "field": "브릿지", "name": "캘리그라피", "grade": "초4~고3", "org": "이하루의 손글씨학교", "route": "교육지원청", "isNew": true, "note": "강사비·재료비는 교육지원청 집행", "page": 117}]; // '기본 프로그램 올리기'에 쓰는 2026 샘플
 // ==================
 
+const app = initializeApp(firebaseConfig), db = getFirestore(app), auth = getAuth(app);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const DEMO = !API_URL;
-let programs = [], counts = {}, state = { field: '' }, adminData = null;
+const safeUrl = u => /^(https?:\/\/|[\w.\-\/%]+\.pdf)/i.test(String(u || '').trim()) ? String(u).trim() : '';
+let programs = [], counts = {}, S = { codeRequired: false, deadlineMs: 0, pdfUrl: '', notice: '' };
+let state = { field: '' }, adminRows = [], isAdmin = false, cur = null;
 
-// 학년 해석: "초4~중2" -> ["초4",...,"중2"]
+// ----- 인증 -----
+let firstAuth; const authReady = new Promise(r => firstAuth = r);
+onAuthStateChanged(auth, u => { isAdmin = !!u && !u.isAnonymous; firstAuth(u); adminUi(); });
+async function ensureUser() {
+  await authReady;
+  if (!auth.currentUser) await signInAnonymously(auth);
+  return auth.currentUser;
+}
+
+// ----- 공통 도우미 -----
 const LV = ['초', '중', '고'], MAX = { 초: 6, 중: 3, 고: 3 };
 function gradeList(s) {
   const m = String(s).replace(/\s/g, '').match(/^([초중고])(\d)(?:~([초중고])?(\d))?$/);
@@ -174,187 +207,248 @@ function gradeList(s) {
   }
   return out;
 }
-
-// 접수시각을 한국시간·한글로: 2026년 12월 9일 오후 2:45
 function fmtKo(v) {
-  const s = String(v ?? ''); if (!s || s.includes('년')) return s;
-  const d = new Date(s); if (isNaN(d)) return s;
+  const d = v && v.toDate ? v.toDate() : (v instanceof Date ? v : null);
+  if (!d || isNaN(d)) return '';
   return d.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
 }
-// 전화번호를 010-0000-0000 형식으로 (엑셀이 숫자로 바꾸거나 앞의 0을 지우지 않도록)
 function fmtPhone(v) {
   const s = String(v ?? '').trim(); let d = s.replace(/\D/g, '');
   if (!d) return s;
-  if (/^1\d{9,10}$/.test(d)) d = '0' + d; // 앞의 0이 사라진 값 복구
+  if (/^1\d{9,10}$/.test(d)) d = '0' + d;
   if (d.length === 11) return d.replace(/^(\d{3})(\d{4})(\d{4})$/, '$1-$2-$3');
   if (d.length === 10) return d.startsWith('02') ? d.replace(/^(\d{2})(\d{4})(\d{4})$/, '$1-$2-$3') : d.replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3');
   return s;
 }
-function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2600); }
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2800); }
+const errMsg = e => e && e.code === 'permission-denied' ? '권한이 없습니다. (관리자 설정·보안 규칙을 확인해 주세요)' : (e && e.message || String(e));
 
-// ====== 데이터 계층 ======
-const store = {
-  get apps() { try { return JSON.parse(localStorage.getItem('gy_apps') || '[]'); } catch (e) { return []; } },
-  set apps(v) { try { localStorage.setItem('gy_apps', JSON.stringify(v)); } catch (e) {} }
-};
-async function post(body) {
-  if (DEMO) return demoPost(body);
-  const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-  return r.json();
-}
+// ----- 데이터 읽기 -----
 async function load() {
-  if (DEMO) {
-    const c = {};
-    store.apps.filter(a => a.status !== '취소').forEach(a => { const k = c[a.programId] = c[a.programId] || { applications: 0, s: {} }; k.applications++; k.s[a.school] = 1; });
-    Object.values(c).forEach(k => k.schools = Object.keys(k.s).length);
-    return { programs: SAMPLE, counts: c, notice: DEFAULT_NOTICE, deadline: '' };
-  }
-  let res;
-  try { res = await fetch(API_URL); } catch (e) { throw new Error('서버에 연결하지 못했습니다. API_URL 주소와 배포 권한(액세스: 모든 사용자)을 확인해 주세요.'); }
-  let r;
-  try { r = await res.json(); } catch (e) { throw new Error('서버 응답을 읽지 못했습니다. 배포 권한(액세스: 모든 사용자)과 URL 끝이 /exec 인지 확인해 주세요.'); }
-  if (!r.ok) throw new Error('서버 오류: ' + r.error);
-  return r;
+  const [ps, st, ct] = await Promise.all([getDocs(collection(db, 'programs')), getDoc(doc(db, 'settings', 'main')), getDoc(doc(db, 'counts', 'main'))]);
+  const s = st.exists() ? st.data() : {};
+  return {
+    programs: ps.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.hidden !== true).sort((a, b) => a.id.localeCompare(b.id)),
+    counts: ct.exists() ? ct.data() : {},
+    settings: { notice: s.notice || '', pdfUrl: s.pdfUrl || '', codeRequired: !!s.codeRequired, deadlineMs: s.deadlineAt && s.deadlineAt.toMillis ? s.deadlineAt.toMillis() : 0 }
+  };
 }
-function demoPost(b) {
-  if (b.action === 'admin') return b.password === 'admin' ? { ok: true, applications: store.apps.map(a => ({ 접수시각: a.at, 프로그램id: a.programId, 프로그램명: a.programName, 학교: a.school, 이름: a.name, 연락처: a.phone, 신청학년: a.grade, 학급수: a.classes, 메모: a.memo, 상태: a.status })) } : { ok: false, error: '비밀번호가 올바르지 않습니다.' };
-  if (b.code !== 'demo') return { ok: false, error: '입장코드가 올바르지 않습니다.' };
-  const apps = store.apps, school = (b.school || '').trim(), name = (b.name || '').trim();
-  if (!school || !name) return { ok: false, error: '학교와 이름을 입력해 주세요.' };
-  if (b.action === 'my') return { ok: true, mine: apps.filter(a => a.school === school && a.name === name && a.status !== '취소').map(a => ({ programId: a.programId, programName: a.programName, grade: a.grade, classes: a.classes, at: a.at })) };
-  if (b.action === 'apply') {
-    if (apps.some(a => a.school === school && a.name === name && a.programId === b.programId && a.status !== '취소')) return { ok: false, error: '이미 희망한 프로그램입니다.' };
-    const p = SAMPLE.find(p => p.id === b.programId);
-    apps.push({ at: new Date().toISOString(), programId: b.programId, programName: p.name, school, name, phone: b.phone, grade: b.grade, classes: b.classes, memo: b.memo, status: '접수' });
-    store.apps = apps; return { ok: true };
+function paint(d) {
+  programs = d.programs.filter(p => { const g = gradeList(p.grade); return !g.length || g.some(x => x[0] === LEVEL); });
+  counts = d.counts || {}; S = d.settings;
+  const pu = safeUrl(S.pdfUrl); const a = $('pdfLink'); a.hidden = !pu; if (pu) a.href = pu;
+  $('notice').innerHTML = esc(S.notice || '희망하는 프로그램을 선택해 제출해 주세요. 취합 후 학교에서 최종 신청합니다.') +
+    (S.deadlineMs ? `\n<b>제출 마감</b> ${esc(fmtKo(new Date(S.deadlineMs)))}` : '');
+  buildFilters(); render();
+}
+async function refresh() {
+  if (!programs.length) {
+    try { const c = JSON.parse(localStorage.getItem('gy_fb_cache') || 'null'); if (c && c.programs) paint(c); } catch (e) {}
+    if (!programs.length) $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">프로그램을 불러오는 중…</div>';
   }
-  if (b.action === 'cancel') {
-    const a = apps.find(a => a.school === school && a.name === name && a.programId === b.programId && a.status !== '취소');
-    if (!a) return { ok: false, error: '취소할 신청을 찾지 못했습니다.' };
-    a.status = '취소'; store.apps = apps; return { ok: true };
+  try {
+    const d = await load(); try { localStorage.setItem('gy_fb_cache', JSON.stringify(d)); } catch (e) {} paint(d);
+    if (!d.programs.length && isAdmin) toast('프로그램이 비어 있습니다. 관리자 탭에서 올려 주세요.');
+  } catch (e) {
+    if (!programs.length) $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">프로그램을 불러오지 못했습니다.<br><small>' + esc(errMsg(e)) + '</small></div>';
+    else toast('최신 정보를 불러오지 못했습니다.');
   }
-  return { ok: false, error: '알 수 없는 요청입니다.' };
 }
 
-// ====== 프로그램 찾기 ======
-const DEFAULT_NOTICE = "<b>희망 조사 안내</b>\n· 선생님들의 희망을 모아 학교에서 최종 신청합니다. 이 사이트에서 제출한다고 바로 신청되는 것은 아닙니다.\n· 학교는 학년별 1개 프로그램까지 신청할 수 있어, 희망이 몰리면 조정될 수 있습니다.\n· ‘교육연극(뮤지컬)’과 ‘뮤지컬! 우리가 만드는 엔딩’은 둘 중 하나만, 학교별 1개 학년만 가능합니다.";
+// ----- 프로그램 찾기 -----
 function render() {
-  const q = $('q').value.trim().toLowerCase(), rt = $('route').value, nw = $('onlyNew').checked;
-  const list = programs.filter(p =>
-    (!state.field || p.field === state.field) && (!rt || p.route === rt) && (!nw || p.isNew) &&
-    (!q || (p.name + p.org + p.field).toLowerCase().includes(q)));
+  const q = $('q').value.trim().toLowerCase(), rt = $('route').value;
+  const list = programs.filter(p => (!state.field || p.field === state.field) && (!rt || p.route === rt) && (!q || (p.name + p.org + p.field).toLowerCase().includes(q)));
   $('count').textContent = `프로그램 ${list.length}개`;
   $('grid').innerHTML = list.length ? list.map(p => {
-    const c = counts[p.id];
+    const c = Number(counts[p.id]) || 0, pu = safeUrl(S.pdfUrl), pg = Number(p.page) || 0;
     return `<div class="card">
-      <div class="tags"><span class="tag">${esc(p.field)}</span>${p.isNew ? '<span class="tag new">신규</span>' : ''}<span class="tag gray">${esc(p.id)}</span></div>
+      <div class="tags"><span class="tag">${esc(p.field)}</span><span class="tag gray">${esc(p.id)}</span></div>
       <h3>${esc(p.name)}</h3>
-      <div class="info"><span>대상</span><span>${esc(p.grade)}</span><span>기관</span><span>${esc(p.org)}</span><span>신청처</span><span>${esc(p.route)}</span>${Number(p.page) > 0 ? `<span>안내 PDF</span><span>${Number(p.page)}쪽${pdfUrl ? ` · <a href="${esc(pdfUrl.split('#')[0])}#page=${Number(p.page)}" target="_blank" rel="noopener">바로 보기</a>` : ''}</span>` : ''}</div>
+      <div class="info"><span>대상</span><span>${esc(p.grade)}</span><span>기관</span><span>${esc(p.org)}</span><span>신청처</span><span>${esc(p.route)}</span>${pg > 0 ? `<span>안내 PDF</span><span>${pg}쪽${pu ? ` · <a href="${esc(pu.split('#')[0])}#page=${pg}" target="_blank" rel="noopener">바로 보기</a>` : ''}</span>` : ''}</div>
       ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
-      <div class="row"><span class="cnt">${c ? `${c.applications}명 희망` : '아직 희망자 없음'}</span><button class="btn" data-apply="${esc(p.id)}">희망하기</button></div>
+      <div class="row"><span class="cnt">${c > 0 ? `${c}명 희망` : '아직 희망자 없음'}</span><button class="btn" data-apply="${esc(p.id)}">희망하기</button></div>
     </div>`;
   }).join('') : '<div class="empty" style="grid-column:1/-1">조건에 맞는 프로그램이 없습니다.</div>';
 }
 function buildFilters() {
   const fields = [...new Set(programs.map(p => p.field))];
   $('fieldChips').innerHTML = ['전체', ...fields].map(f => `<button class="chip ${(f === '전체' && !state.field) || f === state.field ? 'on' : ''}" data-field="${esc(f)}">${esc(f)}</button>`).join('');
-  const routes = [...new Set(programs.map(p => p.route))].filter(Boolean);
-  $('route').innerHTML = '<option value="">전체 신청처</option>' + routes.map(r => `<option>${esc(r)}</option>`).join('');
+  const cur = $('route').value, routes = [...new Set(programs.map(p => p.route))].filter(Boolean);
+  $('route').innerHTML = '<option value="">전체 신청처</option>' + routes.map(r => `<option ${r === cur ? 'selected' : ''}>${esc(r)}</option>`).join('');
 }
+function bump(id, d) { counts[id] = Math.max(0, (Number(counts[id]) || 0) + d); render(); }
 
-// ====== 신청 모달 ======
-let cur = null;
+// ----- 신청 -----
 function openApply(id) {
   cur = programs.find(p => p.id === id); if (!cur) return;
   $('mTitle').textContent = cur.name; $('mSub').textContent = `${cur.org} · 대상 ${cur.grade} · 신청처 ${cur.route}`;
   const gl = gradeList(cur.grade).filter(g => g[0] === LEVEL);
   $('fGrade').innerHTML = (gl.length ? gl : ['전체']).map(g => `<option>${esc(g)}</option>`).join('');
-  ['fName', 'fPhone', 'fMemo'].forEach(k => { try { if (!$(k).value) $(k).value = localStorage.getItem('gy_' + k) || ''; } catch (e) {} });
-  $('fErr').textContent = ''; $('mask').classList.add('on');
+  try { ['fName', 'fPhone'].forEach(k => { if (!$(k).value) $(k).value = localStorage.getItem('gy_' + k) || ''; }); } catch (e) {}
+  $('fCodeBox').hidden = !S.codeRequired; $('fErr').textContent = ''; $('mask').classList.add('on');
 }
-$('fCancel').onclick = () => $('mask').classList.remove('on');
-$('fSubmit').onclick = async () => {
-  const v = k => $(k).value.trim();
-  if (!v('fName') || (codeRequired && !v('fCode'))) { $('fErr').textContent = '이름' + (codeRequired ? '과 입장코드' : '') + '를 입력해 주세요.'; return; }
-  $('fSubmit').disabled = true; $('fSubmit').textContent = '접수 중…'; $('fErr').textContent = '';
+async function submitApply() {
+  const v = k => $(k).value.trim(), name = v('fName');
+  if (!name) { $('fErr').textContent = '이름을 입력해 주세요.'; return; }
+  if (S.codeRequired && !v('fCode')) { $('fErr').textContent = '입장코드를 입력해 주세요.'; return; }
+  if (S.deadlineMs && Date.now() > S.deadlineMs) { $('fErr').textContent = '제출이 마감되었습니다.'; return; }
+  const btn = $('fSubmit'); btn.disabled = true; btn.textContent = '접수 중…'; $('fErr').textContent = '';
   try {
-    const r = await post({ action: 'apply', programId: cur.id, school: SCHOOL, name: v('fName'), phone: fmtPhone(v('fPhone')), grade: $('fGrade').value, classes: v('fClasses'), memo: v('fMemo'), code: v('fCode') });
-    if (!r.ok) { $('fErr').textContent = r.error; return; }
+    const user = await ensureUser();
+    const id = `${cur.id}_${name.replace(/[\s\/]/g, '')}`, ref = doc(db, 'applications', id);
+    let snap = null;
+    try { snap = await getDoc(ref); }
+    catch (e) { if (e.code === 'permission-denied') { $('fErr').textContent = '같은 이름으로 이미 희망한 프로그램입니다. 동명이인이면 이름 뒤에 구분(예: 김철수B)을 붙여 주세요.'; return; } throw e; }
+    if (snap.exists() && snap.data().status === '접수') { $('fErr').textContent = '이미 희망한 프로그램입니다.'; return; }
+    const data = { programId: cur.id, programName: cur.name, name, grade: $('fGrade').value, classes: Math.max(1, Math.min(30, parseInt(v('fClasses')) || 1)),
+      phone: fmtPhone(v('fPhone')), memo: v('fMemo').slice(0, 300), uid: user.uid, status: '접수', createdAt: serverTimestamp() };
+    if (S.codeRequired) data.code = v('fCode');
+    const b = writeBatch(db); b.set(ref, data); b.set(doc(db, 'counts', 'main'), { [cur.id]: increment(1) }, { merge: true });
+    await b.commit();
     try { ['fName', 'fPhone'].forEach(k => localStorage.setItem('gy_' + k, v(k))); } catch (e) {}
     $('mask').classList.remove('on'); $('fMemo').value = ''; toast('희망이 접수되었습니다.'); bump(cur.id, 1);
-  } catch (e) { $('fErr').textContent = '연결에 실패했습니다. 잠시 후 다시 시도해 주세요.'; }
-  finally { $('fSubmit').disabled = false; $('fSubmit').textContent = '희망 제출'; }
-};
-
-function bump(id, d) {  // 서버를 다시 부르지 않고 희망자 수만 바로 갱신
-  const c = counts[id] = counts[id] || { applications: 0, schools: 0 };
-  c.applications = Math.max(0, c.applications + d); render();
+  } catch (e) {
+    $('fErr').textContent = e.code === 'permission-denied' ? '제출할 수 없습니다. 입장코드를 확인하거나 마감 여부를 확인해 주세요.' : '연결에 실패했습니다: ' + errMsg(e);
+  } finally { btn.disabled = false; btn.textContent = '희망 제출'; }
 }
-// ====== 내 신청 ======
-$('mGo').onclick = loadMine;
+
+// ----- 내 희망 -----
 async function loadMine() {
-  $('mErr').textContent = '';
-  const r = await post({ action: 'my', school: SCHOOL, name: $('mName').value, code: $('mCode').value }).catch(() => ({ ok: false, error: '연결에 실패했습니다.' }));
-  if (!r.ok) { $('mErr').textContent = r.error; $('mList').innerHTML = ''; return; }
-  $('mList').innerHTML = r.mine.length ? r.mine.map(a => `<div class="item"><div><b>${esc(a.programName)}</b><small>${esc(a.grade)} · ${esc(a.classes)}학급 · ${esc(fmtKo(a.at))}</small></div><button class="btn red" data-cancel="${esc(a.programId)}">희망 취소</button></div>`).join('') : '<div class="empty">제출한 희망이 없습니다.</div>';
+  $('mList').innerHTML = '<div class="empty">불러오는 중…</div>';
+  try {
+    const u = await ensureUser();
+    const s = await getDocs(query(collection(db, 'applications'), where('uid', '==', u.uid)));
+    const rows = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(a => a.status === '접수');
+    $('mList').innerHTML = rows.length ? rows.map(a => `<div class="item"><div><b>${esc(a.programName)}</b><small>${esc(a.name)} · ${esc(a.grade)} · ${esc(a.classes)}학급 · ${esc(fmtKo(a.createdAt))}</small></div><button class="btn red" data-cancel="${esc(a.id)}" data-pid="${esc(a.programId)}">희망 취소</button></div>`).join('') : '<div class="empty">이 기기에서 제출한 희망이 없습니다.</div>';
+  } catch (e) { $('mList').innerHTML = '<div class="empty">불러오지 못했습니다.<br><small>' + esc(errMsg(e)) + '</small></div>'; }
+}
+async function cancelApp(id, pid) {
+  const b = writeBatch(db); b.update(doc(db, 'applications', id), { status: '취소' }); b.set(doc(db, 'counts', 'main'), { [pid]: increment(-1) }, { merge: true });
+  await b.commit();
 }
 
-// ====== 관리자 ======
-$('aGo').onclick = async () => {
-  const r = await post({ action: 'admin', password: $('aPw').value }).catch(() => ({ ok: false, error: '연결에 실패했습니다.' }));
-  if (!r.ok) { $('aErr').textContent = r.error; return; }
-  adminData = r.applications.map(a => Object.assign({}, a, { 접수시각: fmtKo(a['접수시각']), 연락처: fmtPhone(a['연락처']) })); $('aLogin').hidden = true; $('aBody').hidden = false; drawAdmin();
-};
-function drawAdmin() {
-  const ok = adminData.filter(a => a['상태'] !== '취소');
-  $('aSum').textContent = `접수 ${ok.length}건 · ${new Set(ok.map(a => a['이름'])).size}명`;
-  const by = {}; ok.forEach(a => { const k = by[a['프로그램id']] = by[a['프로그램id']] || { name: a['프로그램명'], n: 0, who: [] }; k.n++; k.who.push(a['이름'] + '(' + a['신청학년'] + ')'); });
-  $('aByProg').innerHTML = '<tr><th>id</th><th>프로그램</th><th>희망 수</th><th>희망 교사(신청 학년)</th></tr>' + Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([id, k]) => `<tr><td>${esc(id)}</td><td>${esc(k.name)}</td><td>${k.n}</td><td>${esc(k.who.join(', '))}</td></tr>`).join('');
-  const cols = ['접수시각', '프로그램id', '프로그램명', '이름', '연락처', '신청학년', '학급수', '메모', '상태'];
-  $('aAll').innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>' + adminData.map(a => '<tr>' + cols.map(c => `<td>${esc(a[c])}</td>`).join('') + '</tr>').join('');
+// ----- 관리자 -----
+function adminUi() {
+  $('aLogin').hidden = isAdmin; $('aBody').hidden = !isAdmin;
+  if (isAdmin) loadAdmin();
 }
-$('aCsv').onclick = () => {
+async function loadAdmin() {
+  $('aMsg').textContent = '';
+  try {
+    const s = await getDocs(collection(db, 'applications'));
+    adminRows = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.createdAt?.toMillis?.() || 0) - (b.createdAt?.toMillis?.() || 0));
+    drawAdmin();
+    const st = await getDoc(doc(db, 'settings', 'main')), pr = await getDoc(doc(db, 'private', 'code'));
+    const x = st.exists() ? st.data() : {};
+    $('sNotice').value = x.notice || ''; $('sPdf').value = x.pdfUrl || '';
+    $('sDeadline').value = x.deadlineAt?.toDate ? new Date(x.deadlineAt.toMillis() + 9 * 3600e3).toISOString().slice(0, 16) : '';
+    $('sCode').value = pr.exists() ? (pr.data().code || '') : '';
+  } catch (e) { $('aMsg').textContent = '관리자 권한이 없거나 불러오지 못했습니다: ' + errMsg(e) + ' (보안 규칙의 관리자 이메일을 확인해 주세요)'; }
+}
+function drawAdmin() {
+  const ok = adminRows.filter(a => a.status === '접수');
+  $('aSum').textContent = `접수 ${ok.length}건 · ${new Set(ok.map(a => a.name)).size}명`;
+  const by = {}; ok.forEach(a => { const k = by[a.programId] = by[a.programId] || { name: a.programName, n: 0, who: [] }; k.n++; k.who.push(`${a.name}(${a.grade})`); });
+  $('aByProg').innerHTML = '<tr><th>id</th><th>프로그램</th><th>희망 수</th><th>희망 교사(신청 학년)</th></tr>' + Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([id, k]) => `<tr><td>${esc(id)}</td><td>${esc(k.name)}</td><td>${k.n}</td><td>${esc(k.who.join(', '))}</td></tr>`).join('');
+  $('aAll').innerHTML = '<tr><th>접수시각</th><th>프로그램id</th><th>프로그램명</th><th>이름</th><th>연락처</th><th>신청학년</th><th>학급수</th><th>메모</th><th>상태</th><th></th></tr>' +
+    adminRows.map(a => `<tr><td>${esc(fmtKo(a.createdAt))}</td><td>${esc(a.programId)}</td><td>${esc(a.programName)}</td><td>${esc(a.name)}</td><td>${esc(fmtPhone(a.phone))}</td><td>${esc(a.grade)}</td><td>${esc(a.classes)}</td><td>${esc(a.memo)}</td><td>${esc(a.status)}</td><td>${a.status === '접수' ? `<button class="btn red" data-acancel="${esc(a.id)}" data-pid="${esc(a.programId)}">취소</button>` : ''}</td></tr>`).join('');
+}
+function csvDownload() {
   const cols = ['접수시각', '프로그램id', '프로그램명', '이름', '연락처', '신청학년', '학급수', '메모', '상태'];
   const cell = s => { s = String(s ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-  const csv = '﻿' + [cols.join(','), ...adminData.map(a => cols.map(c => cell(a[c])).join(','))].join('\r\n');
+  const rows = adminRows.map(a => [fmtKo(a.createdAt), a.programId, a.programName, a.name, fmtPhone(a.phone), a.grade, a.classes, a.memo, a.status]);
+  const csv = '﻿' + [cols.join(','), ...rows.map(r => r.map(cell).join(','))].join('\r\n');
   const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
   const l = document.createElement('a'); l.href = u; l.download = '공유학교_희망명단.csv'; l.click(); URL.revokeObjectURL(u);
-};
+}
+function parseCsv(text) {
+  text = text.replace(/^﻿/, ''); const first = text.split(/\r?\n/)[0] || '', sep = first.includes('\t') ? '\t' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+async function commitPrograms(list) {
+  if (!list.length) throw new Error('올릴 프로그램이 없습니다.');
+  for (let i = 0; i < list.length; i += 400) {
+    const b = writeBatch(db); list.slice(i, i + 400).forEach(p => { const { id, ...rest } = p; b.set(doc(db, 'programs', id), rest); }); await b.commit();
+  }
+  const ct = await getDoc(doc(db, 'counts', 'main')), have = ct.exists() ? ct.data() : {}, zero = {};
+  list.forEach(p => { if (!(p.id in have)) zero[p.id] = 0; });
+  if (Object.keys(zero).length) await setDoc(doc(db, 'counts', 'main'), zero, { merge: true });
+}
+async function recount() {
+  const snap = await getDocs(collection(db, 'applications')), n = {};
+  programs.forEach(p => n[p.id] = 0);
+  const all = await getDocs(collection(db, 'programs')); all.docs.forEach(d => n[d.id] = 0);
+  snap.docs.forEach(d => { const a = d.data(); if (a.status === '접수') n[a.programId] = (n[a.programId] || 0) + 1; });
+  await setDoc(doc(db, 'counts', 'main'), n); counts = n; render();
+}
 
-// ====== 공통 ======
+// ----- 이벤트 -----
 document.addEventListener('click', async e => {
   const t = e.target;
   if (t.dataset.apply) openApply(t.dataset.apply);
-  if (t.dataset.field !== undefined) { state.field = t.dataset.field === '전체' ? '' : t.dataset.field; buildFilters(); render(); }
+  if (t.dataset.field !== undefined && t.classList.contains('chip')) { state.field = t.dataset.field === '전체' ? '' : t.dataset.field; buildFilters(); render(); }
   if (t.dataset.cancel && confirm('이 희망을 취소할까요?')) {
-    const r = await post({ action: 'cancel', programId: t.dataset.cancel, school: SCHOOL, name: $('mName').value, code: $('mCode').value });
-    toast(r.ok ? '희망이 취소되었습니다.' : r.error); if (r.ok) { bump(t.dataset.cancel, -1); loadMine(); }
+    try { await cancelApp(t.dataset.cancel, t.dataset.pid); toast('희망이 취소되었습니다.'); bump(t.dataset.pid, -1); loadMine(); } catch (er) { toast('취소하지 못했습니다: ' + errMsg(er)); }
+  }
+  if (t.dataset.acancel && confirm('이 신청을 취소 처리할까요?')) {
+    try { await cancelApp(t.dataset.acancel, t.dataset.pid); toast('취소 처리했습니다.'); loadAdmin(); refresh(); } catch (er) { toast('실패: ' + errMsg(er)); }
   }
   if (t.closest('nav') && t.dataset.tab) {
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b === t));
     ['find', 'mine', 'admin'].forEach(k => $('tab-' + k).hidden = k !== t.dataset.tab);
+    if (t.dataset.tab === 'mine') loadMine();
   }
 });
-['q', 'route', 'onlyNew'].forEach(k => $(k).addEventListener('input', render));
-
-function paint(d) {
-  programs = d.programs.filter(p => { const g = gradeList(p.grade); return !g.length || g.some(x => x[0] === LEVEL); }); counts = d.counts || {};
-  if (d.codeRequired !== undefined) { codeRequired = d.codeRequired !== false; $('fCodeBox').hidden = $('mCodeBox').hidden = !codeRequired; }
-  pdfUrl = safeUrl(d.pdfUrl) || safeUrl(PDF_URL); { const a = $('pdfLink'); a.hidden = !pdfUrl; if (pdfUrl) a.href = pdfUrl; }
-  $('notice').innerHTML = DEMO ? DEFAULT_NOTICE : (esc(d.notice) + (d.deadline ? `\n<b>제출 마감</b> ${esc(d.deadline)}` : ''));
-  buildFilters(); render();
-}
-async function refresh() {
-  if (!DEMO && !programs.length) {
-    try { const c = JSON.parse(localStorage.getItem('gy_cache') || 'null'); if (c && c.programs) paint(c); } catch (e) {}
-    if (!programs.length) $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">프로그램을 불러오는 중…</div>';
-  }
+['q', 'route'].forEach(k => $(k).addEventListener('input', render));
+$('fCancel').onclick = () => $('mask').classList.remove('on');
+$('fSubmit').onclick = submitApply;
+$('aGo').onclick = async () => {
+  $('aErr').textContent = '';
+  try { await signInWithEmailAndPassword(auth, $('aEmail').value.trim(), $('aPw').value); $('aPw').value = ''; }
+  catch (e) { $('aErr').textContent = '로그인하지 못했습니다. 이메일과 비밀번호를 확인해 주세요.'; }
+};
+$('aOut').onclick = async () => { await signOut(auth); adminRows = []; };
+$('aCsv').onclick = csvDownload;
+$('sSave').onclick = async () => {
   try {
-    const d = await load(); try { if (!DEMO) localStorage.setItem('gy_cache', JSON.stringify(d)); } catch (e) {} paint(d);
-  } catch (e) { const m = esc(e && e.message || e); if (!programs.length) $('grid').innerHTML = '<div class="empty" style="grid-column:1/-1">프로그램을 불러오지 못했습니다.<br><small>' + m + '</small></div>'; else toast('최신 정보를 불러오지 못했습니다.'); }
-}
-if (DEMO) $('demo').hidden = false;
+    const dl = $('sDeadline').value, code = $('sCode').value.trim();
+    await setDoc(doc(db, 'settings', 'main'), { notice: $('sNotice').value.trim(), pdfUrl: $('sPdf').value.trim(), codeRequired: !!code, deadlineAt: dl ? Timestamp.fromMillis(new Date(dl + ':00+09:00').getTime()) : null });
+    await setDoc(doc(db, 'private', 'code'), { code });
+    toast('설정을 저장했습니다.'); refresh();
+  } catch (e) { $('aMsg').textContent = '저장 실패: ' + errMsg(e); }
+};
+$('pSeed').onclick = async () => {
+  if (!confirm(`기본 프로그램 ${SAMPLE.length}개를 올릴까요? 같은 id는 덮어씁니다.`)) return;
+  try { await commitPrograms(SAMPLE.map(p => ({ id: p.id, group: p.group, field: p.field, name: p.name, grade: p.grade, org: p.org, route: p.route, note: p.note || '', page: Number(p.page) || 0, hidden: false }))); toast('프로그램을 올렸습니다.'); refresh(); }
+  catch (e) { $('aMsg').textContent = '올리기 실패: ' + errMsg(e); }
+};
+$('pRecount').onclick = async () => { try { await recount(); toast('다시 계산했습니다.'); } catch (e) { $('aMsg').textContent = '실패: ' + errMsg(e); } };
+$('pFile').onchange = async ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  try {
+    const rows = parseCsv(await f.text()), h = rows[0].map(x => x.trim()), ix = n => h.indexOf(n);
+    if (ix('id') < 0 || ix('프로그램명') < 0) throw new Error('첫 줄에 id, 프로그램명 열이 있어야 합니다.');
+    const g = (r, n) => ix(n) >= 0 ? String(r[ix(n)] ?? '').trim() : '';
+    const list = rows.slice(1).filter(r => g(r, 'id')).map(r => ({ id: g(r, 'id'), group: g(r, '분류'), field: g(r, '분야'), name: g(r, '프로그램명'), grade: g(r, '대상학년'), org: g(r, '기관'), route: g(r, '신청처'), note: g(r, '비고'), page: parseInt(g(r, 'PDF쪽')) || 0, hidden: g(r, '노출').toUpperCase() === 'N' }));
+    if (!confirm(`프로그램 ${list.length}개를 올릴까요? 같은 id는 덮어씁니다.`)) return;
+    await commitPrograms(list); toast(`${list.length}개를 올렸습니다.`); refresh();
+  } catch (e) { $('aMsg').textContent = '올리기 실패: ' + errMsg(e); }
+  ev.target.value = '';
+};
+
 refresh();
+ensureUser().catch(() => {});
 </script>
 </body>
 </html>
