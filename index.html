@@ -277,7 +277,7 @@ function render() {
     return `<div class="card">
       <div class="tags"><span class="tag">${esc(p.field)}</span><span class="tag gray">${esc(p.id)}</span>${p.closed ? '<span class="tag" style="background:#fde8e6;color:#b3261e">마감</span>' : ''}</div>
       <h3>${esc(p.name)}</h3>
-      <div class="info"><span>분류</span><span>${esc(p.group)}</span><span>대상</span><span>${esc(p.grade)}</span><span>기관</span><span>${esc(p.org)}</span><span>신청처</span><span>${esc(p.route)}</span>${pg > 0 ? `<span>안내 PDF</span><span>${pg}쪽${pu ? ` · <a href="${esc(pu.split('#')[0])}#page=${pg}" target="_blank" rel="noopener">바로 보기</a>` : ''}</span>` : ''}</div>
+      <div class="info"><span>분류</span><span>${esc(p.group)}</span><span>대상</span><span>${esc(p.grade)}</span><span>기관</span><span>${esc(p.org)}</span><span>신청처</span><span>${esc(p.route)}</span>${pg > 0 ? `<span>안내 PDF</span><span>${pg}쪽 · <a href="guide/${esc(p.id)}.jpg" target="_blank" rel="noopener">바로 보기</a></span>` : ''}</div>
       ${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
       <div class="row"><span class="cnt">${c > 0 ? `${c}명 희망` : '아직 희망자 없음'}</span>${p.closed ? '<button class="btn" disabled style="background:#bbb;cursor:not-allowed">마감</button>' : `<button class="btn" data-apply="${esc(p.id)}">희망하기</button>`}</div>
     </div>`;
