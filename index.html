@@ -326,7 +326,7 @@ async function submitApply() {
     const b = writeBatch(db); b.set(ref, data); b.set(doc(db, 'hopes', key, 'items', id), { appId: id, programId: cur.id, programName: cur.name, name, grade: data.grade, classes: data.classes, status: '접수', createdAt: serverTimestamp() });
     b.set(doc(db, 'counts', 'main'), { [cur.id]: increment(1) }, { merge: true });
     await b.commit();
-    $('fName').value = ''; $('fPhone').value = ''; $('fPin').value = '';
+    sess = { name, pin: v('fPin') }; $('fName').value = ''; $('fPhone').value = ''; $('fPin').value = '';
     $('mask').classList.remove('on'); $('fMemo').value = ''; toast('희망이 접수되었습니다.'); bump(cur.id, 1);
   } catch (e) {
     $('fErr').textContent = e.code === 'permission-denied' ? '제출할 수 없습니다. 입장코드를 확인하거나 마감 여부를 확인해 주세요.' : '연결에 실패했습니다: ' + errMsg(e);
@@ -334,16 +334,13 @@ async function submitApply() {
 }
 
 // ----- 내 희망 -----
+// 개인정보 보호: 같은 PC를 여러 선생님이 쓸 수 있으므로 "이 기기에서 낸 희망"은 보여 주지 않고,
+// 이름+비밀번호 4자리로 조회한 결과만 보여 줍니다. (탭을 벗어나면 조회 결과를 지웁니다)
+let sess = null;
+function clearMine() { $('lList').innerHTML = ''; $('mList').innerHTML = ''; $('lName').value = ''; $('lLast4').value = ''; $('lMsg').textContent = ''; lastKey = ''; lookupIds = new Set(); }
 async function loadMine() {
-  $('mList').innerHTML = '<div class="empty">불러오는 중…</div>';
-  try {
-    const u = await ensureUser();
-    const s = await getDocs(query(collection(db, 'applications'), where('uid', '==', u.uid)));
-    const all = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(a => a.status === '접수');
-    const rows = all.filter(a => !lookupIds.has(a.id)); // 조회 결과로 이미 보이는 것은 중복 표시하지 않음
-    if (all.length && !rows.length) { $('mList').innerHTML = ''; return; }
-    $('mList').innerHTML = rows.length ? rows.map(a => `<div class="item"><div><b>${esc(a.programName)}</b><small>${esc(a.name)} · ${esc(a.grade)} · ${esc(a.classes)}학급 · ${esc(fmtKo(a.createdAt))}</small></div><button class="btn red" data-cancel="${esc(a.id)}" data-pid="${esc(a.programId)}" data-key="${esc(a.key || '')}">희망 취소</button></div>`).join('') : '<div class="empty">이 기기에서 제출한 희망이 없습니다. 다른 기기에서 냈다면 위에서 조회하세요.</div>';
-  } catch (e) { $('mList').innerHTML = '<div class="empty">불러오지 못했습니다.<br><small>' + esc(errMsg(e)) + '</small></div>'; }
+  $('mList').innerHTML = '';
+  if (sess) { $('lName').value = sess.name; $('lLast4').value = sess.pin; sess = null; await lookupMine(); }
 }
 async function cancelApp(id, pid, key) {
   const b = writeBatch(db); b.update(doc(db, 'applications', id), { status: '취소' });
@@ -371,7 +368,6 @@ async function lookupMine() {
     const rows = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(a => a.status === '접수');
     lookupIds = new Set(rows.map(a => a.id));
     $('lList').innerHTML = rows.length ? rows.map(a => `<div class="item"><div><b>${esc(a.programName)}</b><small>${esc(a.name)} · ${esc(a.grade)} · ${esc(a.classes)}학급 · ${esc(fmtKo(a.createdAt))}</small></div><button class="btn red" data-lcancel="${esc(a.id)}" data-pid="${esc(a.programId)}">희망 취소</button></div>`).join('') : '<div class="empty">조회된 희망이 없습니다. 이름과 비밀번호를 확인해 주세요.</div>';
-    loadMine();
   } catch (e) { $('lList').innerHTML = ''; $('lMsg').textContent = '조회하지 못했습니다: ' + errMsg(e); }
 }
 
@@ -476,7 +472,7 @@ document.addEventListener('click', async e => {
   if (t.closest('nav') && t.dataset.tab) {
     document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b === t));
     ['find', 'mine', 'admin'].forEach(k => $('tab-' + k).hidden = k !== t.dataset.tab);
-    if (t.dataset.tab === 'mine') loadMine();
+    clearMine(); if (t.dataset.tab === 'mine') loadMine();
   }
 });
 ['q', 'route'].forEach(k => $(k).addEventListener('input', render));
