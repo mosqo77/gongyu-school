@@ -329,7 +329,17 @@ async function submitApply() {
     sess = { name, pin: v('fPin') }; $('fName').value = ''; $('fPhone').value = ''; $('fPin').value = '';
     $('mask').classList.remove('on'); $('fMemo').value = ''; toast('희망이 접수되었습니다.'); bump(cur.id, 1);
   } catch (e) {
-    $('fErr').textContent = e.code === 'permission-denied' ? '제출할 수 없습니다. 입장코드를 확인하거나 마감 여부를 확인해 주세요.' : '연결에 실패했습니다: ' + errMsg(e);
+    if (e.code === 'permission-denied') {
+      let why = '서버가 제출을 거절했습니다(프로그램 마감·제출 마감 시간은 아닙니다). 잠시 후 다시 시도하고, 계속되면 관리자에게 알려 주세요.';
+      try { // 원인을 다시 확인해 구체적으로 안내
+        const [ps, ss] = await Promise.all([getDoc(doc(db, 'programs', cur.id)), getDoc(doc(db, 'settings', 'main'))]);
+        const dl = ss.exists() && ss.data().deadlineAt && ss.data().deadlineAt.toMillis ? ss.data().deadlineAt.toMillis() : 0;
+        if (ps.exists() && ps.data().closed) { why = '이 프로그램은 신청이 마감되었습니다.'; cur.closed = true; render(); }
+        else if (dl && Date.now() > dl) why = '제출 마감 시간(' + fmtKo(new Date(dl)) + ')이 지났습니다.';
+        else if (S.codeRequired) why = '입장코드가 맞지 않거나 비어 있습니다. 코드를 확인해 주세요.';
+      } catch (e2) {}
+      $('fErr').textContent = why;
+    } else $('fErr').textContent = '연결에 실패했습니다: ' + errMsg(e);
   } finally { btn.disabled = false; btn.textContent = '희망 제출'; }
 }
 
