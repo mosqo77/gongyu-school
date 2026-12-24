@@ -325,7 +325,19 @@ async function submitApply() {
     if (S.codeRequired) data.code = v('fCode');
     const b = writeBatch(db); b.set(ref, data); b.set(doc(db, 'hopes', key, 'items', id), { appId: id, programId: cur.id, programName: cur.name, name, grade: data.grade, classes: data.classes, status: '접수', createdAt: serverTimestamp() });
     b.set(doc(db, 'counts', 'main'), { [cur.id]: increment(1) }, { merge: true });
-    await b.commit();
+    try { await b.commit(); }
+    catch (eb) {
+      if (eb.code !== 'permission-denied') throw eb;
+      // 한 번에 저장이 거절되면 단계별로 다시 저장해 어느 단계가 막혔는지 확인합니다
+      const fails = [];
+      const step = async (label, fn) => { try { await fn(); } catch (es) { fails.push(label + '(' + (es.code || es.message) + ')'); } };
+      await step('신청서 저장', () => setDoc(ref, data));
+      if (!fails.length) {
+        await step('조회 색인 저장', () => setDoc(doc(db, 'hopes', key, 'items', id), { appId: id, programId: cur.id, programName: cur.name, name, grade: data.grade, classes: data.classes, status: '접수', createdAt: serverTimestamp() }));
+        await step('희망자 수 갱신', () => setDoc(doc(db, 'counts', 'main'), { [cur.id]: increment(1) }, { merge: true }));
+      }
+      if (fails.length) { const e2 = new Error('단계 실패: ' + fails.join(', ')); e2.code = 'step-failed'; e2.detail = fails.join(', '); throw e2; }
+    }
     sess = { name, pin: v('fPin') }; $('fName').value = ''; $('fPhone').value = ''; $('fPin').value = '';
     $('mask').classList.remove('on'); $('fMemo').value = ''; toast('희망이 접수되었습니다.'); bump(cur.id, 1);
   } catch (e) {
@@ -339,7 +351,8 @@ async function submitApply() {
         else if (S.codeRequired) why = '입장코드가 맞지 않거나 비어 있습니다. 코드를 확인해 주세요.';
       } catch (e2) {}
       $('fErr').textContent = why;
-    } else $('fErr').textContent = '연결에 실패했습니다: ' + errMsg(e);
+    } else if (e.code === 'step-failed') $('fErr').textContent = '제출 중 일부 단계가 서버 규칙에 막혔습니다: ' + e.detail + ' — 이 문구를 관리자에게 알려 주세요.';
+    else $('fErr').textContent = '연결에 실패했습니다: ' + errMsg(e);
   } finally { btn.disabled = false; btn.textContent = '희망 제출'; }
 }
 
