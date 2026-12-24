@@ -88,7 +88,7 @@ h4{margin:22px 0 4px}
   <div class="notice" id="notice"></div>
   <div class="tools">
     <input id="q" type="search" placeholder="프로그램명·기관 검색">
-    <select id="route"><option value="">전체 분류 (6-1, 7-1 …)</option></select>
+    <select id="route"><option value="">전체</option></select>
   </div>
   <div class="chips" id="fieldChips"></div>
   <div class="meta"><span id="count"></span></div>
@@ -120,7 +120,7 @@ h4{margin:22px 0 4px}
       <span class="btns"><button class="btn" id="aCsv">엑셀(CSV) 내려받기</button><button class="btn ghost" id="aOut">로그아웃</button></span>
     </div>
     <div class="err" id="aMsg"></div>
-    <div style="margin:6px 0 10px"><b>분류 보기</b> <select id="aGroup" style="margin-left:6px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><option value="">전체 분류</option></select></div>
+    <div style="margin:6px 0 10px"><b>분류 보기</b> <select id="aGroup" style="margin-left:6px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;font:inherit"><option value="">전체</option></select></div>
     <h4>프로그램별 희망 현황</h4>
     <div class="scroll"><table id="aByProg"></table></div>
     <h4>프로그램별 신청 마감 관리</h4>
@@ -287,7 +287,7 @@ function buildFilters() {
   const fields = [...new Set(programs.map(p => p.field))];
   $('fieldChips').innerHTML = ['전체', ...fields].map(f => `<button class="chip ${(f === '전체' && !state.field) || f === state.field ? 'on' : ''}" data-field="${esc(f)}">${esc(f)}</button>`).join('');
   const cur = $('route').value, routes = [...new Set(programs.map(p => p.group))].filter(Boolean);
-  $('route').innerHTML = '<option value="">전체 분류 (6-1, 7-1 …)</option>' + routes.map(r => `<option ${r === cur ? 'selected' : ''}>${esc(r)}</option>`).join('');
+  $('route').innerHTML = '<option value="">전체</option>' + routes.map(r => `<option ${r === cur ? 'selected' : ''}>${esc(r)}</option>`).join('');
 }
 async function makeKey(name, phone) {
   const last4 = String(phone).replace(/\D/g, '').slice(-4);
@@ -417,7 +417,7 @@ const grpOf = pid => { const p = programs.find(x => x.id === pid); return p ? p.
 function fillGroups() {
   const sel = $('aGroup'); if (!sel) return;
   const cur = sel.value, gs = [...new Set(programs.map(p => p.group))].filter(Boolean);
-  sel.innerHTML = '<option value="">전체 분류</option>' + gs.map(g => `<option ${g === cur ? 'selected' : ''}>${esc(g)}</option>`).join('');
+  sel.innerHTML = '<option value="">전체</option>' + gs.map(g => `<option ${g === cur ? 'selected' : ''}>${esc(g)}</option>`).join('');
 }
 function drawClose() {
   const t = $('aClose'); if (!t) return;
@@ -499,7 +499,8 @@ document.addEventListener('click', async e => {
     clearMine(); if (t.dataset.tab === 'mine') loadMine();
   }
 });
-['q', 'route'].forEach(k => $(k).addEventListener('input', render));
+$('q').addEventListener('input', render);
+$('route').addEventListener('change', () => { state.field = ''; buildFilters(); render(); }); // 분류를 바꾸면 분야는 '전체'로 되돌림
 $('fCancel').onclick = () => $('mask').classList.remove('on');
 $('fSubmit').onclick = submitApply; $('lGo').onclick = lookupMine;
 $('aGo').onclick = async () => {
