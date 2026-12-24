@@ -336,7 +336,8 @@ async function submitApply() {
         await step('조회 색인 저장', () => setDoc(doc(db, 'hopes', key, 'items', id), { appId: id, programId: cur.id, programName: cur.name, name, grade: data.grade, classes: data.classes, status: '접수', createdAt: serverTimestamp() }));
         await step('희망자 수 갱신', () => setDoc(doc(db, 'counts', 'main'), { [cur.id]: increment(1) }, { merge: true }));
       }
-      if (fails.length) { const e2 = new Error('단계 실패: ' + fails.join(', ')); e2.code = 'step-failed'; e2.detail = fails.join(', '); throw e2; }
+      const hard = fails.filter(f => !f.startsWith('희망자 수 갱신')); // 숫자 갱신만 막힌 경우는 접수 성공으로 처리(관리자가 '다시 계산'으로 보정)
+      if (hard.length) { const e2 = new Error('단계 실패: ' + fails.join(', ')); e2.code = 'step-failed'; e2.detail = hard.join(', '); throw e2; }
     }
     sess = { name, pin: v('fPin') }; $('fName').value = ''; $('fPhone').value = ''; $('fPin').value = '';
     $('mask').classList.remove('on'); $('fMemo').value = ''; toast('희망이 접수되었습니다.'); bump(cur.id, 1);
